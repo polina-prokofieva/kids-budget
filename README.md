@@ -48,7 +48,7 @@ src/
 
 ## Getting started
 
-Requirements: Node.js 20+.
+Requirements: Node.js 24.12+.
 
 ```sh
 npm install
