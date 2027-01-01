@@ -1,7 +1,6 @@
 import { auth, db } from '@fb/firebase';
 import type { OnboardingValues } from '@pages/inside/onboarding/_types/form';
 import type { UserDoc } from '@t/users';
-import type { FirebaseError } from 'firebase/app';
 import {
   doc,
   getDoc,
@@ -10,20 +9,17 @@ import {
 } from 'firebase/firestore';
 
 import { baseApi } from './base';
+import { toApiError } from './errors';
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUserDoc: builder.query<UserDoc, string>({
+    getUserDoc: builder.query<UserDoc | null, string>({
       async queryFn(uid) {
         try {
           const snap = await getDoc(doc(db, 'users', uid));
 
           if (!snap.exists()) {
-            return {
-              error: {
-                message: 'User document docs not exist',
-              },
-            };
+            return { data: null };
           }
 
           const data = snap.data();
@@ -40,14 +36,7 @@ export const userApi = baseApi.injectEndpoints({
             } as UserDoc,
           };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
     }),
@@ -63,7 +52,7 @@ export const userApi = baseApi.injectEndpoints({
           if (!user)
             return {
               error: {
-                message: 'No authenticate user',
+                message: 'No authenticated user',
               },
             };
 
@@ -83,30 +72,32 @@ export const userApi = baseApi.injectEndpoints({
 
           return { data: values };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
       async onQueryStarted(
         values,
         { dispatch, queryFulfilled },
       ) {
-        await queryFulfilled;
+        try {
+          await queryFulfilled;
+        } catch {
+          // The form shows the error from the mutation result
+          return;
+        }
 
         const uid = auth.currentUser?.uid;
         if (!uid) return;
+
+        const now = new Date().toISOString();
 
         dispatch(
           userApi.util.upsertQueryData('getUserDoc', uid, {
             ...values,
             startingBalance: values.totalAmount,
             onboardingCompleted: true,
+            createdAt: now,
+            updatedAt: now,
           }),
         );
       },

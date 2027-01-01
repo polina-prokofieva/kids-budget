@@ -7,9 +7,9 @@ import { LayoutInside } from '../_layout/LayoutInside';
 export default function Profile() {
   const firebaseUser = auth.currentUser;
 
-  const {
-    data: userDoc,
-  } = useGetUserDocQuery(firebaseUser?.uid ?? skipToken);
+  const { data: userDoc } = useGetUserDocQuery(
+    firebaseUser?.uid ?? skipToken,
+  );
 
   if (!firebaseUser) {
     return null;
@@ -27,6 +27,10 @@ export default function Profile() {
             <p>Currency: {userDoc.currency}</p>
             <p>
               Starting balance: {userDoc.startingBalance}
+            </p>
+            <p>
+              Monthly income:{' '}
+              {userDoc.regularMonthlyIncome ?? '—'}
             </p>
           </>
         )}

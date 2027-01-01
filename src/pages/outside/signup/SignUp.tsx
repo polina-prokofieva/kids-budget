@@ -30,7 +30,7 @@ export default function SignUp() {
         <input
           placeholder='Name'
           defaultValue=''
-          {...register('name')}
+          {...register('name', { required: true })}
         />
         {errors.name && (
           <FormError>Name is required</FormError>
@@ -39,9 +39,9 @@ export default function SignUp() {
         <input
           placeholder='Email'
           defaultValue=''
-          {...register('email')}
+          {...register('email', { required: true })}
         />
-        {errors.name && (
+        {errors.email && (
           <FormError>Email is required</FormError>
         )}
 
@@ -49,11 +49,13 @@ export default function SignUp() {
           placeholder='Password'
           type='password'
           defaultValue=''
-          {...register('password')}
+          {...register('password', { required: true })}
         />
-        {errors.name && (
+        {errors.password && (
           <FormError>Password is required</FormError>
         )}
+
+        {error && <FormError>{error.message}</FormError>}
 
         <button
           type='submit'

@@ -2,14 +2,14 @@
 
 A budgeting web app built with React, TypeScript, Redux Toolkit and Firebase.
 
-> **Status: work in progress.** Sign-up, onboarding and income categories are done; transactions, budgets and charts are next.
+> **Status: work in progress.** Sign-up, onboarding, profile and income categories work. Recording income and expenses is not implemented yet.
 
 ## Features
 
 - **Email sign-up and sign-in** with Firebase Authentication. The app renders public or private routes depending on the auth state.
 - **Multi-step onboarding**: currency (20 currencies), current total amount and regular monthly income. Built as one React Hook Form split into steps, with validation per step. Users who haven't finished onboarding are always redirected to it.
-- **Profile page** with the user's currency and starting balance.
-- **Settings → income categories**: add, list and delete categories, stored per user in Firestore.
+- **Profile page** with the user's currency, starting balance and monthly income.
+- **Settings → income categories**: add, list, edit and delete categories, stored per user in Firestore.
 - **Own UI kit**: `Button`, `IconButton`, `MoneyField`, form wrappers and error messages.
 
 ## Tech stack
@@ -27,6 +27,7 @@ A budgeting web app built with React, TypeScript, Redux Toolkit and Firebase.
 - **RTK Query on top of Firestore.** Firestore has no REST API to point `fetchBaseQuery` at, so the API slice uses `fakeBaseQuery` and every endpoint implements `queryFn` with the Firestore SDK. Components get the usual RTK Query hooks (`useGetUserDocQuery`, mutations, loading and error states, caching and tag invalidation) while the data layer stays in one place.
 - **Endpoints are injected per feature** (`baseApi.injectEndpoints`), so the user API and the income-category API live next to the code that uses them.
 - **Cache updates after mutations.** After onboarding is saved, the user document in the cache is updated with `upsertQueryData` instead of being fetched again.
+- **One error shape.** `toApiError` turns Firebase errors into `{ message, code }` with readable messages, so components can show `error.message` directly.
 - **Firestore timestamps are converted to ISO strings** before they reach the store, so Redux state stays serializable.
 - **Path aliases** (`@ui`, `@store`, `@pages`, `@inside`, `@outside` and others) keep imports short.
 

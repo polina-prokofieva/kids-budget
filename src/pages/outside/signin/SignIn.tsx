@@ -37,27 +37,31 @@ const SignIn = () => {
       <h2>Sign In</h2>
       <form onSubmit={handleSubmit(onSubmit)}>
         <input
+          placeholder='Email'
           defaultValue=''
-          {...register('email')}
+          {...register('email', { required: true })}
         />
         {errors.email && (
           <FormError>Email is required</FormError>
         )}
 
         <input
+          placeholder='Password'
           defaultValue=''
-          {...register('password')}
+          {...register('password', { required: true })}
           type='password'
         />
         {errors.password && (
           <FormError>Password is required</FormError>
         )}
 
+        {error && <FormError>{error.message}</FormError>}
+
         <button
           type='submit'
           disabled={isLoading}
         >
-          {isLoading ? 'Loggin in...' : 'Login'}
+          {isLoading ? 'Logging in...' : 'Login'}
         </button>
       </form>
       <p className={styles.link}>

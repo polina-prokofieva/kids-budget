@@ -1,4 +1,3 @@
-import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -7,10 +6,20 @@ import {
 
 import { auth } from '../../firebase/firebase';
 import { baseApi } from './base';
+import { toApiError } from './errors';
+
+type SignInData = {
+  email: string;
+  password: string;
+};
+
+type SignUpData = SignInData & {
+  name: string;
+};
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    signUp: builder.mutation({
+    signUp: builder.mutation<string, SignUpData>({
       async queryFn({ name, email, password }) {
         try {
           const userCred =
@@ -24,21 +33,14 @@ export const authApi = baseApi.injectEndpoints({
             displayName: name,
           });
 
-          return { data: userCred.user };
+          return { data: userCred.user.uid };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
     }),
 
-    signIn: builder.mutation({
+    signIn: builder.mutation<string, SignInData>({
       async queryFn({ email, password }) {
         try {
           const userCred = await signInWithEmailAndPassword(
@@ -46,15 +48,9 @@ export const authApi = baseApi.injectEndpoints({
             email,
             password,
           );
-          return { data: userCred.user };
+          return { data: userCred.user.uid };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
     }),

@@ -20,6 +20,7 @@ export default function TotalAmount({
         currency={selectedCurrency}
         registerField={register(name, {
           valueAsNumber: true,
+          required: true,
         })}
       />
       {errors[name] && (

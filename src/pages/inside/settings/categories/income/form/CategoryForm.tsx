@@ -6,23 +6,42 @@ import { auth } from '@fb/firebase';
 import { Button } from '@ui/buttons/button/Button';
 import { FormError } from '@ui/form/error/FormError';
 
-import { useCreateIncomeCategoryMutation } from '../../_api/income';
+import {
+  useCreateIncomeCategoryMutation,
+  useEditIncomeCategoryMutation,
+} from '../../_api/income';
+import type { Category } from '../../_types/categories';
 import type { CategoryFormValues } from '../../_types/form';
 import styles from './CategoryForm.module.less';
 
-export const CategoryForm = ({
-  closeForm,
-}: {
+type Props = {
+  category: Category | null;
   closeForm: () => void;
-}) => {
+};
+
+export const CategoryForm = ({
+  category,
+  closeForm,
+}: Props) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<CategoryFormValues>();
+  } = useForm<CategoryFormValues>({
+    defaultValues: {
+      name: category?.name ?? '',
+      description: category?.description ?? '',
+    },
+  });
 
-  const [createIncomeCategory, { isLoading, error }] =
+  const [createIncomeCategory, createState] =
     useCreateIncomeCategoryMutation();
+  const [editIncomeCategory, editState] =
+    useEditIncomeCategoryMutation();
+
+  const { isLoading, error } = category
+    ? editState
+    : createState;
 
   const firebaseUser = auth.currentUser;
   const uid = firebaseUser?.uid;
@@ -30,7 +49,19 @@ export const CategoryForm = ({
   const submit: SubmitHandler<CategoryFormValues> = async (
     values: CategoryFormValues,
   ) => {
-    await createIncomeCategory({ uid, data: values });
+    if (!uid) return;
+
+    const data = { ...values, name: values.name.trim() };
+
+    const result = category
+      ? await editIncomeCategory({
+          uid,
+          categoryId: category.id,
+          data,
+        })
+      : await createIncomeCategory({ uid, data });
+
+    if (!result.error) closeForm();
   };
 
   return (
@@ -41,7 +72,9 @@ export const CategoryForm = ({
       <input
         type='text'
         placeholder='Category name'
-        {...register('name')}
+        {...register('name', {
+          validate: (name) => !!name.trim(),
+        })}
       />
       {errors.name && (
         <FormError>Name is required</FormError>
@@ -53,6 +86,8 @@ export const CategoryForm = ({
         {...register('description')}
       />
 
+      {error && <FormError>{error.message}</FormError>}
+
       <div className={styles.actions}>
         <Button
           type='button'
@@ -61,7 +96,12 @@ export const CategoryForm = ({
         >
           Cancel
         </Button>
-        <Button type='submit'>Add</Button>
+        <Button
+          type='submit'
+          disabled={isLoading}
+        >
+          {category ? 'Save' : 'Add'}
+        </Button>
       </div>
     </form>
   );

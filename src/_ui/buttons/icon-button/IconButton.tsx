@@ -8,7 +8,7 @@ import type { LucideProps } from 'lucide-react';
 import type { ButtonProps } from '../consts';
 import styles from './IconButton.module.less';
 
-type Props = ButtonProps & {
+type Props = Omit<ButtonProps, 'variant' | 'className'> & {
   Icon: ForwardRefExoticComponent<
     Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>
   >;
@@ -17,14 +17,16 @@ type Props = ButtonProps & {
 export const IconButton = ({
   Icon,
   appearance = 'primary',
-  onClick,
+  type = 'button',
+  ...buttonProps
 }: Props) => {
   return (
     <button
       className={classNames(styles.IconButton, {
         [styles[appearance]]: !!appearance,
       })}
-      onClick={onClick}
+      type={type}
+      {...buttonProps}
     >
       <Icon />
     </button>
