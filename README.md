@@ -26,7 +26,7 @@ A budgeting web app built with React, TypeScript, Redux Toolkit and Firebase.
 
 ## Architecture notes
 
-- **RTK Query on top of Firestore.** Firestore has no REST API to point `fetchBaseQuery` at, so the API slice uses `fakeBaseQuery` and every endpoint implements `queryFn` with the Firestore SDK. Components get the usual RTK Query hooks (`useGetUserDocQuery`, mutations, loading and error states, caching and tag invalidation) while the data layer stays in one place.
+- **RTK Query on top of Firestore.** The app talks to Firestore through the Firebase SDK instead of plain HTTP requests, so the API slice uses `fakeBaseQuery` and every endpoint implements `queryFn` with SDK calls. Components get the usual RTK Query hooks (`useGetUserDocQuery`, mutations, loading and error states, caching and tag invalidation) while the data layer stays in one place.
 - **Endpoints are injected per feature** (`baseApi.injectEndpoints`), so the user API and the income-category API live next to the code that uses them.
 - **Cache updates after mutations.** After onboarding is saved, the user document in the cache is updated with `upsertQueryData` instead of being fetched again.
 - **One error shape.** `toApiError` turns Firebase errors into `{ message, code }` with readable messages, so components can show `error.message` directly.
