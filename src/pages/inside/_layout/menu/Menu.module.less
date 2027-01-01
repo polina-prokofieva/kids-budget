@@ -1,3 +1,4 @@
+@import '../../../../_assets/breakpoints.less';
 @import '../constants.less';
 @import '../../../../_assets/colors.less';
 
@@ -8,6 +9,10 @@
 
   background-color: @primary-color;
   color: @tertiary-color;
+
+  .icon {
+    display: none;
+  }
 
   ul {
     list-style: none;
@@ -30,6 +35,50 @@
         &:hover {
           background-color: lighten(@primary-color, 10%);
           color: lighten(@link-color, 50%);
+        }
+      }
+    }
+  }
+}
+
+// A bar at the bottom of the screen
+@media @mobile {
+  .Menu {
+    order: 1;
+    position: sticky;
+    bottom: 0;
+    // Above the currency symbol in MoneyField
+    z-index: 20;
+
+    .icon {
+      display: block;
+    }
+
+    ul {
+      display: flex;
+      height: auto;
+      padding: 0;
+      box-shadow: none;
+
+      li {
+        flex: 1;
+        width: auto;
+
+        a {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          padding: 8px 4px;
+
+          color: @white;
+          font-size: 0.7rem;
+          line-height: 1.2;
+
+          &[aria-current='page'] {
+            background-color: lighten(@primary-color, 10%);
+            font-weight: 700;
+          }
         }
       }
     }

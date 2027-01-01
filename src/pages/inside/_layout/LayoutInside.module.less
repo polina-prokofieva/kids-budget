@@ -1,3 +1,4 @@
+@import '../../../_assets/breakpoints.less';
 @import 'constants.less';
 
 .LayoutInside {
@@ -13,5 +14,28 @@
     align-items: center;
 
     padding: 40px;
+  }
+}
+
+@media @mobile {
+  .LayoutInside {
+    display: flex;
+    flex-direction: column;
+
+    // Cancels the page padding, so the header and the menu
+    // reach the screen edges
+    width: auto;
+    flex: 1;
+    margin: -@mobile-padding;
+
+    main {
+      flex: 1;
+      padding: 24px @mobile-padding;
+      overflow-wrap: break-word;
+
+      > * {
+        min-width: 0;
+      }
+    }
   }
 }

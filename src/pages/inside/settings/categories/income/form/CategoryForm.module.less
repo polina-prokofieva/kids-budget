@@ -1,3 +1,5 @@
+@import '../../../../../../_assets/breakpoints.less';
+
 .CategoryForm {
   display: flex;
   justify-content: center;
@@ -10,4 +12,13 @@
   gap: 10px;
 
   width: 100%;
+}
+
+@media @mobile {
+  .CategoryForm {
+    // Above the list, where the "Add new category" button was
+    order: -1;
+    align-items: stretch;
+    scroll-margin-top: @mobile-padding;
+  }
 }
