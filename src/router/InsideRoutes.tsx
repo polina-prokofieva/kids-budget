@@ -27,12 +27,12 @@ export default function InsideRoutes() {
 
   // A failed request must not look like a new user: onboarding
   // would overwrite the saved data
-  if (error) {
+  if (error && !userDoc) {
     return (
       <div>
         <FormError>{error.message}</FormError>
         <Button
-          onClick={refetch}
+          onClick={() => refetch()}
           disabled={isFetching}
         >
           Try again
