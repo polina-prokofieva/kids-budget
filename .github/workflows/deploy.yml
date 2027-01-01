@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+        env:
+          # GitHub Pages hosts the staging version, not production
+          VITE_SHOW_DEMO_NOTICE: 'true'
       - name: Open the app on any route, not only on the home page
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v6

@@ -66,8 +66,16 @@ The app connects to the Firebase project configured in `src/firebase/firebase.ts
 | `npm run lint` | Run ESLint |
 | `npm run preview` | Preview the production build |
 
+### Environment variables
+
+| Variable | What it does |
+| -------- | ------------ |
+| `VITE_SHOW_DEMO_NOTICE` | Set to `true` to show a "Demo version" bar at the top of every page. Off by default; only the GitHub Pages workflow sets it |
+
 ## Deployment
 
 Every push to `main` is linted, built and published to GitHub Pages by `.github/workflows/deploy.yml`. If lint or the build fails, the published version stays as it is.
+
+GitHub Pages hosts a staging version, so the workflow builds it with `VITE_SHOW_DEMO_NOTICE=true`.
 
 GitHub Pages serves the app from `/kids-budget/`, so this path is set as `base` in `vite.config.ts`. The workflow also publishes `index.html` as `404.html`, so that routes like `/settings` open after a page reload.
