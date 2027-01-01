@@ -17,14 +17,16 @@ type Props = ButtonProps & {
 export const IconButton = ({
   Icon,
   appearance = 'primary',
-  onClick,
+  type = 'button',
+  ...buttonProps
 }: Props) => {
   return (
     <button
       className={classNames(styles.IconButton, {
         [styles[appearance]]: !!appearance,
       })}
-      onClick={onClick}
+      type={type}
+      {...buttonProps}
     >
       <Icon />
     </button>

@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import {
   type SubmitHandler,
   useForm,
 } from 'react-hook-form';
 import { useSetUserDocMutation } from '@store/api/user';
+import { FormError } from '@ui/form/error/FormError';
 
 import { ONBOARDING_STEPS } from '../_consts/steps';
 import type { OnboardingValues } from '../_types/form';
@@ -16,27 +17,22 @@ export default function OnboardingForm() {
     handleSubmit,
     trigger,
     formState: { errors },
-  } = useForm<OnboardingValues>();
+  } = useForm<OnboardingValues>({ mode: 'onChange' });
 
   const [setUserDoc, { isLoading, error }] =
     useSetUserDocMutation();
 
   const [step, setStep] = useState<number>(0);
-  const [isNextDisabled, setIsNextDisabled] =
-    useState<boolean>(false);
 
   const StepComponent = ONBOARDING_STEPS[step].component;
-  const currenctFieldName = ONBOARDING_STEPS[step].name;
+  const currentFieldName = ONBOARDING_STEPS[step].name;
 
   const goToNextStep = async () => {
-    const isValid = await trigger(currenctFieldName);
+    const isValid = await trigger(currentFieldName);
 
     if (isValid && step < ONBOARDING_STEPS.length - 1) {
       setStep((s) => s + 1);
-      setIsNextDisabled(false);
     }
-
-    if (!isValid) setIsNextDisabled(true);
   };
 
   const goToPreviousStep = () => {
@@ -55,14 +51,24 @@ export default function OnboardingForm() {
     await setUserDoc(values);
   };
 
+  // Enter submits the form on any step, so save only on the last one
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (isLast) return handleSubmit(submit)(event);
+
+    event.preventDefault();
+    return goToNextStep();
+  };
+
   return (
-    <form onSubmit={handleSubmit(submit)}>
+    <form onSubmit={onSubmit}>
       <StepComponent
-        name={currenctFieldName}
+        name={currentFieldName}
         register={register}
         watch={watch}
         errors={errors}
       />
+
+      {error && <FormError>{error.message}</FormError>}
 
       <p className={styles.buttons}>
         {!isFirst && (
@@ -75,12 +81,17 @@ export default function OnboardingForm() {
         )}
 
         {isLast ? (
-          <button type='submit'>Save</button>
+          <button
+            type='submit'
+            disabled={isLoading}
+          >
+            {isLoading ? 'Saving...' : 'Save'}
+          </button>
         ) : (
           <button
             type='button'
             onClick={goToNextStep}
-            disabled={isNextDisabled}
+            disabled={!!errors[currentFieldName]}
           >
             Next
           </button>

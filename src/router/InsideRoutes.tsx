@@ -6,18 +6,46 @@ import Profile from '@inside/profile/Profile';
 import { Settings } from '@pages/inside/settings/Settings';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useGetUserDocQuery } from '@store/api/user';
+import { Button } from '@ui/buttons/button/Button';
+import { FormError } from '@ui/form/error/FormError';
 
 export default function InsideRoutes() {
   const firebaseUser = auth.currentUser;
 
-  const { data: userDoc, isLoading } = useGetUserDocQuery(
-    firebaseUser?.uid ?? skipToken,
-  );
+  const {
+    data: userDoc,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetUserDocQuery(firebaseUser?.uid ?? skipToken);
 
   const onboardingCompleted =
     !isLoading && userDoc?.onboardingCompleted;
 
   if (isLoading) return <Loader />;
+
+  // A failed request must not look like a new user: onboarding
+  // would overwrite the saved data
+  if (error) {
+    return (
+      <div>
+        <FormError>{error.message}</FormError>
+        <Button
+          onClick={refetch}
+          disabled={isFetching}
+        >
+          Try again
+        </Button>{' '}
+        <Button
+          variant='alt'
+          onClick={() => auth.signOut()}
+        >
+          Sign out
+        </Button>
+      </div>
+    );
+  }
 
   if (onboardingCompleted) {
     return (

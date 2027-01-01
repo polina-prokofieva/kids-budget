@@ -1,7 +1,7 @@
 import { db } from '@fb/firebase';
 import { baseApi } from '@store/api/base';
+import { toApiError } from '@store/api/errors';
 import { TAGS } from '@store/tags';
-import type { FirebaseError } from 'firebase/app';
 import {
   addDoc,
   collection,
@@ -9,17 +9,17 @@ import {
   doc,
   getDocs,
   serverTimestamp,
+  updateDoc,
 } from 'firebase/firestore';
 
 import type { Category } from '../_types/categories';
+import type { CategoryFormValues } from '../_types/form';
 
 export const incomeCategoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getIncomeCategories: builder.query({
+    getIncomeCategories: builder.query<Category[], string>({
       async queryFn(uid) {
         try {
-          console.log('uid', uid);
-
           const snap = await getDocs(
             collection(
               db,
@@ -48,20 +48,16 @@ export const incomeCategoryApi = baseApi.injectEndpoints({
 
           return { data };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
       providesTags: [TAGS.INCOME_CATEGORIES],
     }),
 
-    createIncomeCategory: builder.mutation({
+    createIncomeCategory: builder.mutation<
+      Category,
+      { uid: string; data: CategoryFormValues }
+    >({
       async queryFn({ uid, data }) {
         try {
           const collectionRef = collection(
@@ -79,23 +75,47 @@ export const incomeCategoryApi = baseApi.injectEndpoints({
 
           return { data: { id: docRef.id, ...data } };
         } catch (error) {
-          console.log('error', error);
-
-          return {
-            error: {
-              status: 'CUSTOM_ERROR',
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Unknown error',
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
       invalidatesTags: [TAGS.INCOME_CATEGORIES],
     }),
 
-    deleteIncomeCategory: builder.mutation({
+    editIncomeCategory: builder.mutation<
+      void,
+      {
+        uid: string;
+        categoryId: string;
+        data: CategoryFormValues;
+      }
+    >({
+      async queryFn({ uid, categoryId, data }) {
+        try {
+          const docRef = doc(
+            db,
+            'users',
+            uid,
+            'incomeCategories',
+            categoryId,
+          );
+
+          await updateDoc(docRef, {
+            ...data,
+            updatedAt: serverTimestamp(),
+          });
+
+          return { data: undefined };
+        } catch (error) {
+          return { error: toApiError(error) };
+        }
+      },
+      invalidatesTags: [TAGS.INCOME_CATEGORIES],
+    }),
+
+    deleteIncomeCategory: builder.mutation<
+      void,
+      { uid: string; categoryId: string }
+    >({
       async queryFn({ uid, categoryId }) {
         try {
           const docRef = doc(
@@ -110,14 +130,7 @@ export const incomeCategoryApi = baseApi.injectEndpoints({
 
           return { data: undefined };
         } catch (error) {
-          const firebaseError = error as FirebaseError;
-
-          return {
-            error: {
-              message: firebaseError.message,
-              code: firebaseError.code,
-            },
-          };
+          return { error: toApiError(error) };
         }
       },
       invalidatesTags: [TAGS.INCOME_CATEGORIES],
@@ -128,5 +141,6 @@ export const incomeCategoryApi = baseApi.injectEndpoints({
 export const {
   useCreateIncomeCategoryMutation,
   useGetIncomeCategoriesQuery,
+  useEditIncomeCategoryMutation,
   useDeleteIncomeCategoryMutation,
 } = incomeCategoryApi;
