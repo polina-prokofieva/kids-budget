@@ -29,7 +29,8 @@ export default function Profile() {
               Starting balance: {userDoc.startingBalance}
             </p>
             <p>
-              Monthly income: {userDoc.regularMonthlyIncome}
+              Monthly income:{' '}
+              {userDoc.regularMonthlyIncome ?? '—'}
             </p>
           </>
         )}
