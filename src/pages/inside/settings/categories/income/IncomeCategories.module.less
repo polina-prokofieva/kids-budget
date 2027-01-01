@@ -1,3 +1,5 @@
+@import '../../../../../_assets/breakpoints.less';
+
 .IncomeCategories {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -7,5 +9,11 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+}
+
+@media @mobile {
+  .IncomeCategories {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

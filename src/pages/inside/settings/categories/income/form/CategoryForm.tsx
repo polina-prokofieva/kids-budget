@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import {
   type SubmitHandler,
   useForm,
 } from 'react-hook-form';
+import { MOBILE_QUERY } from '@consts/breakpoints';
 import { auth } from '@fb/firebase';
 import { Button } from '@ui/buttons/button/Button';
 import { FormError } from '@ui/form/error/FormError';
@@ -43,6 +45,16 @@ export const CategoryForm = ({
     ? editState
     : createState;
 
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // On mobile the form is above the list, so it can be off the
+  // screen when a category further down is edited
+  useEffect(() => {
+    if (window.matchMedia(MOBILE_QUERY).matches) {
+      formRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, []);
+
   const firebaseUser = auth.currentUser;
   const uid = firebaseUser?.uid;
 
@@ -66,6 +78,7 @@ export const CategoryForm = ({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit(submit)}
       className={styles.CategoryForm}
     >

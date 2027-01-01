@@ -1,7 +1,11 @@
+@import '_assets/breakpoints.less';
+
 .App {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  // Follows the browser bars when they hide or show on mobile
+  min-height: 100dvh;
 }
 
 // Fills the space left under the demo notice
@@ -10,4 +14,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+@media @mobile {
+  .content {
+    padding: @mobile-padding;
+
+    > * {
+      min-width: 0;
+    }
+  }
 }
