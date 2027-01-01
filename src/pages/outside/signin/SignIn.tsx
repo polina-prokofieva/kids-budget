@@ -3,10 +3,17 @@ import {
   useForm,
 } from 'react-hook-form';
 import { Link } from 'react-router-dom';
-import { useSignInMutation } from '@store/api/auth';
+import {
+  useSignInAsGuestMutation,
+  useSignInMutation,
+} from '@store/api/auth';
+import { Button } from '@ui/buttons/button/Button';
 import { FormError } from '@ui/form/error/FormError';
 
 import styles from './SignIn.module.less';
+
+const isDemoSignInEnabled =
+  import.meta.env.VITE_ENABLE_DEMO_SIGN_IN === 'true';
 
 type Inputs = {
   email: string;
@@ -25,6 +32,11 @@ const SignIn = () => {
 
   const [signIn, { isLoading, error }] =
     useSignInMutation();
+
+  const [
+    signInAsGuest,
+    { isLoading: isGuestLoading, error: guestError },
+  ] = useSignInAsGuestMutation();
 
   const onSubmit: SubmitHandler<Inputs> = async (
     data: Inputs,
@@ -59,11 +71,30 @@ const SignIn = () => {
 
         <button
           type='submit'
-          disabled={isLoading}
+          disabled={isLoading || isGuestLoading}
         >
           {isLoading ? 'Logging in...' : 'Login'}
         </button>
       </form>
+
+      {isDemoSignInEnabled && (
+        <div className={styles.demo}>
+          <Button
+            type='button'
+            variant='alt'
+            onClick={() => signInAsGuest()}
+            disabled={isLoading || isGuestLoading}
+          >
+            {isGuestLoading
+              ? 'Opening demo...'
+              : 'Try demo'}
+          </Button>
+          {guestError && (
+            <FormError>{guestError.message}</FormError>
+          )}
+        </div>
+      )}
+
       <p className={styles.link}>
         <Link to='/signup'>Sign up</Link>
       </p>
