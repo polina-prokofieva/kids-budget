@@ -4,7 +4,9 @@ import AppRoutes from '@router/AppRoutes';
 import type { User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 
+import { DemoNotice } from './_components/demo-notice/DemoNotice';
 import { Loader } from './_components/loader/Loader';
+import styles from './App.module.less';
 import { auth } from './firebase/firebase';
 
 export default function App() {
@@ -18,13 +20,20 @@ export default function App() {
     });
   }, []);
 
-  if (loading) {
-    return <Loader />;
-  }
-
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AppRoutes user={user} />
-    </BrowserRouter>
+    <div className={styles.App}>
+      <DemoNotice />
+      <div className={styles.content}>
+        {loading ? (
+          <Loader />
+        ) : (
+          <BrowserRouter
+            basename={import.meta.env.BASE_URL}
+          >
+            <AppRoutes user={user} />
+          </BrowserRouter>
+        )}
+      </div>
+    </div>
   );
 }
