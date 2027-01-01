@@ -18,8 +18,15 @@ export default function Profile() {
   return (
     <LayoutInside title='Profile'>
       <section>
-        <p>Name: {firebaseUser.displayName}</p>
-        <p>Email: {firebaseUser.email}</p>
+        <p>
+          Name:{' '}
+          {firebaseUser.isAnonymous
+            ? 'Guest'
+            : firebaseUser.displayName}
+        </p>
+        {!firebaseUser.isAnonymous && (
+          <p>Email: {firebaseUser.email}</p>
+        )}
 
         {userDoc && (
           <>

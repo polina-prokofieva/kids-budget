@@ -9,6 +9,7 @@ A budgeting web app built with React, TypeScript, Redux Toolkit and Firebase.
 ## Features
 
 - **Email sign-up and sign-in** with Firebase Authentication. The app renders public or private routes depending on the auth state.
+- **Guest access** on the staging version: a "Try demo" button opens the app without registration. Each guest gets a separate anonymous account.
 - **Multi-step onboarding**: currency (20 currencies), current total amount and regular monthly income. Built as one React Hook Form split into steps, with validation per step. Users who haven't finished onboarding are always redirected to it.
 - **Profile page** with the user's currency, starting balance and monthly income.
 - **Settings → income categories**: add, list, edit and delete categories, stored per user in Firestore.
@@ -71,11 +72,12 @@ The app connects to the Firebase project configured in `src/firebase/firebase.ts
 | Variable | What it does |
 | -------- | ------------ |
 | `VITE_SHOW_DEMO_NOTICE` | Set to `true` to show a "Demo version" bar at the top of every page. Off by default; only the GitHub Pages workflow sets it |
+| `VITE_ENABLE_DEMO_SIGN_IN` | Set to `true` to show a "Try demo" button on the sign-in page. It signs the visitor in as a guest, without registration. Off by default; only the GitHub Pages workflow sets it. Needs the Anonymous provider enabled in Firebase Authentication |
 
 ## Deployment
 
 Every push to `main` is linted, built and published to GitHub Pages by `.github/workflows/deploy.yml`. If lint or the build fails, the published version stays as it is.
 
-GitHub Pages hosts a staging version, so the workflow builds it with `VITE_SHOW_DEMO_NOTICE=true`.
+GitHub Pages hosts a staging version, so the workflow builds it with `VITE_SHOW_DEMO_NOTICE=true` and `VITE_ENABLE_DEMO_SIGN_IN=true`.
 
 GitHub Pages serves the app from `/kids-budget/`, so this path is set as `base` in `vite.config.ts`. The workflow also publishes `index.html` as `404.html`, so that routes like `/settings` open after a page reload.

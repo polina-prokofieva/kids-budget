@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  signInAnonymously,
   signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
@@ -54,8 +55,22 @@ export const authApi = baseApi.injectEndpoints({
         }
       },
     }),
+
+    signInAsGuest: builder.mutation<string, void>({
+      async queryFn() {
+        try {
+          const userCred = await signInAnonymously(auth);
+          return { data: userCred.user.uid };
+        } catch (error) {
+          return { error: toApiError(error) };
+        }
+      },
+    }),
   }),
 });
 
-export const { useSignUpMutation, useSignInMutation } =
-  authApi;
+export const {
+  useSignUpMutation,
+  useSignInMutation,
+  useSignInAsGuestMutation,
+} = authApi;
