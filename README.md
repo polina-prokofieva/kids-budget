@@ -2,6 +2,8 @@
 
 A budgeting web app built with React, TypeScript, Redux Toolkit and Firebase.
 
+**Live app:** https://polina-prokofieva.github.io/kids-budget/
+
 > **Status: work in progress.** Sign-up, onboarding, profile and income categories work. Recording income and expenses is not implemented yet.
 
 ## Features
@@ -63,3 +65,9 @@ The app connects to the Firebase project configured in `src/firebase/firebase.ts
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Run ESLint |
 | `npm run preview` | Preview the production build |
+
+## Deployment
+
+Every push to `main` is linted, built and published to GitHub Pages by `.github/workflows/deploy.yml`. If lint or the build fails, the published version stays as it is.
+
+GitHub Pages serves the app from `/kids-budget/`, so this path is set as `base` in `vite.config.ts`. The workflow also publishes `index.html` as `404.html`, so that routes like `/settings` open after a page reload.

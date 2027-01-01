@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // The app is served from https://polina-prokofieva.github.io/kids-budget/
+  base: '/kids-budget/',
   plugins: [react()],
   css: {
     preprocessorOptions: {
